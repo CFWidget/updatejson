@@ -2,6 +2,8 @@ package cache
 
 import (
 	"fmt"
+	"net/url"
+	"strings"
 	"sync"
 	"time"
 
@@ -63,7 +65,7 @@ func Get(key string) (CachedResponse, bool) {
 }
 
 func GetByRequest(c *gin.Context) (CachedResponse, bool) {
-	return Get(GetKey(c))
+	return Get(GetKey(c.Request.URL))
 }
 
 func Set(key string, status int, data any) time.Time {
@@ -76,8 +78,14 @@ func Remove(key string) {
 	memcache.Delete(key)
 }
 
-func GetKey(c *gin.Context) string {
-	return c.Request.Host + c.Request.RequestURI
+func GetKey(c *url.URL) string {
+	p := c.Path
+	p = strings.TrimSuffix(p, "/expire")
+	if c.RawQuery != "" {
+		p = p + "?" + c.RawQuery
+	}
+
+	return c.Host + p
 }
 
 func cleanCache() {

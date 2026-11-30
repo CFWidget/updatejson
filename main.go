@@ -127,7 +127,7 @@ func processRequest(c *gin.Context) {
 
 	var data *models.UpdateJson
 	data, err = getUpdateJson(projectId, modId, loader, c.Request.Context())
-	cacheKey := cache.GetKey(c)
+	cacheKey := cache.GetKey(c.Request.URL)
 
 	if errors.Is(err, curseforge.ErrInvalidProjectId) || errors.Is(err, curseforge.ErrUnsupportedGame) {
 		d := map[string]string{"error": err.Error()}
@@ -151,7 +151,7 @@ func processRequest(c *gin.Context) {
 }
 
 func expireCache(c *gin.Context) {
-	basePath := cache.GetKey(c)
+	basePath := cache.GetKey(c.Request.URL)
 	basePath = strings.TrimSuffix(basePath, "/expire")
 
 	key := basePath
@@ -174,7 +174,7 @@ func getReferences(c *gin.Context) {
 	modId := c.Param("modId")
 	loader := getLoader(c)
 
-	cacheKey := cache.GetKey(c)
+	cacheKey := cache.GetKey(c.Request.URL)
 
 	var projectId uint
 	var err error
