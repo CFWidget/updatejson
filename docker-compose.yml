@@ -25,6 +25,7 @@ services:
     deploy:
       labels:
         - "traefik.enable=true"
+        - "traefik.http.routers.${SERVICE_NAME}.ruleSyntax=v2"
         - "traefik.http.routers.${SERVICE_NAME}.rule=HostRegexp(`${HOST}`,`{subdomain:[a-z0-9]+}.${HOST}`)"
         - "traefik.http.routers.${SERVICE_NAME}.entrypoints=websecure"
         - "traefik.http.routers.${SERVICE_NAME}.tls.certresolver=myresolver"
